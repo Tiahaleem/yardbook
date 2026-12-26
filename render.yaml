@@ -1,0 +1,36 @@
+# Render "Blueprint" for the Yardbook backend (apps/api).
+# In Render: New > Blueprint > pick this GitHub repository. See docs/GOING-LIVE.md, step 5.
+services:
+  - type: web
+    name: yardbook-api
+    runtime: node
+    plan: starter            # a paid plan: free servers fall asleep and wake slowly
+    region: frankfurt        # closest Render region to Nigeria; pick the same area as your Supabase project
+    branch: main
+    buildCommand: npm ci && npm run build --workspace @sitebalance/api
+    # Brings the database up to date before each new version goes live. If it fails, the old version keeps running.
+    preDeployCommand: node scripts/migrate.mjs
+    startCommand: npm start --workspace @sitebalance/api
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: WEB_ORIGIN          # your website address, e.g. https://app.sitebalance.ng (no slash at the end)
+        sync: false
+      - key: DATABASE_URL        # the backend's own limited login (sitebalance_api), Session pooler. Guide step 2.
+        sync: false
+      - key: MIGRATION_DATABASE_URL  # the main "postgres" login, Session pooler. Only used to update tables.
+        sync: false
+      - key: DATABASE_CA         # Supabase > Database > Settings > SSL configuration > Download certificate
+        sync: false
+      - key: AUTH_ISSUER         # https://YOUR-PROJECT.supabase.co/auth/v1
+        sync: false
+      - key: AUTH_AUDIENCE
+        value: authenticated
+      - key: PAYSTACK_SECRET_KEY # Paystack > Settings > API Keys & Webhooks (sk_test_… first, sk_live_… later)
+        sync: false
+      - key: PAYSTACK_WEBHOOK_SECRET  # optional: only if Paystack shows you a whsec_… signing secret
+        sync: false

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+.demo/
+.env
+.env.*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+
+# The one-time setup file
+sitebalance-setup.mjs
+.backup/

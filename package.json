@@ -1,0 +1,23 @@
+{
+  "name": "sitebalance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "test": "node scripts/test.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "build": "npm run build --workspaces",
+    "check": "npm run check --workspaces"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "jose": "6.3.1",
+    "typescript": "5.9.3"
+  }
+}
