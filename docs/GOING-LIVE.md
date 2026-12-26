@@ -63,7 +63,7 @@ Check each host's pricing page for today's prices. Roughly:
 1. Go to supabase.com and create a **new project**.
    - Name: `yardbook`
    - Database password: let the page **Generate a password**, then save it in your password manager.
-   - Region: **Central EU (Frankfurt)**, the same area as the backend in step 5.
+   - Region: **Central EU (Frankfurt)** or **West EU (Ireland)**. Supabase has no Africa region; either is close to the backend in Frankfurt (step 5).
 2. Wait for the project to finish setting up (a few minutes).
 
 ### 2a. Turn on checked, encrypted connections
@@ -75,7 +75,7 @@ Check each host's pricing page for today's prices. Roughly:
 ### 2b. Get the two connection addresses
 
 1. Click **Connect** at the top of the dashboard.
-2. Choose **Session pooler** and copy the address. It looks like
+2. Choose the **Direct** tile, set **Method** to **Session pooler**, and copy the address. (Not the plain direct connection: it needs IPv6, which many networks in Nigeria do not have. Do not buy the IPv4 add-on.) It looks like
    `postgresql://postgres.YOUR-REF:[YOUR-PASSWORD]@aws-1-eu-central-1.pooler.supabase.com:5432/postgres`
 3. Replace `[YOUR-PASSWORD]` with the database password from step 2.1. This full address is your **`MIGRATION_DATABASE_URL`**. It is the main login, used only to update the tables.
 
@@ -93,7 +93,7 @@ Check each host's pricing page for today's prices. Roughly:
    npm.cmd run migrate
    ```
 
-**Check:** it lists `Applied 001_…` through `Applied 007_billing.sql`, then `Database is up to date.`
+**Check:** it lists `Applied 001_…` through `Applied 016_prices_statements.sql`, then `Database is up to date.`
 In Supabase's **Table Editor**, choose the schema `app` and you will see `companies`, `orders` and the other tables.
 
 ### 2d. Give the backend its own limited login

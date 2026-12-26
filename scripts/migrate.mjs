@@ -49,6 +49,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('Set MIGRATION_DATABASE_URL (or DATABASE_URL) in .env first.');
     process.exit(1);
   }
+  // Supabase refuses connections without encryption. Say so plainly, instead of the database's own error.
+  if (/supabase\.(com|co)[:/]/.test(url) && !process.env.DATABASE_CA) {
+    console.error('DATABASE_CA is empty in .env. Paste Supabase\'s certificate there first (docs/GOING-LIVE.md, step 2a and 2c).');
+    process.exit(1);
+  }
   await migrate(url);
   console.log('Database is up to date.');
 }
