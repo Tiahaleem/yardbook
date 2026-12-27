@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/icons';
 import { login, roleName } from '@/lib/client';
 import { PlanChip } from '@/components/plan-reminders';
 import { ThemeSwitch } from '@/components/theme';
+import { InstallButton } from '@/components/app-install';
 
 /** The phone's "More" tab: every page that does not fit in the bottom bar. */
 export default function MorePage() {
@@ -38,6 +39,7 @@ export default function MorePage() {
         {me.role === 'OWNER' && !company.practice && row('Plan & billing', 'plan', `${base}/settings/billing`)}
         {me.role === 'OWNER' && row('Settings', 'settings', `${base}/settings`)}
         {row('Help', 'help', `${base}/help`)}
+        <InstallButton className="more-row" withIcon />
       </nav>
       <section className="card more-theme" aria-label="Appearance"><ThemeSwitch /></section>
       <button className="button second" style={{ color: 'var(--bad)' }} onClick={async () => { await login().signOut(); window.location.replace('/login'); }}>Log out</button>

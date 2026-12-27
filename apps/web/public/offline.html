@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1A4D">
+<title>You're offline · Yardbook</title>
+<style>
+  :root { --bg: #F5F7FB; --card: #fff; --ink: #0F172A; --muted: #5A6478; --line: #E3E7F0; --brand: #2F5BEA; --on-brand: #fff; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0B1120; --card: #131B2E; --ink: #E6EAF2; --muted: #95A0B6; --line: #26324C; --brand: #7090FF; --on-brand: #0B1120; } }
+  :root[data-theme="dark"] { --bg: #0B1120; --card: #131B2E; --ink: #E6EAF2; --muted: #95A0B6; --line: #26324C; --brand: #7090FF; --on-brand: #0B1120; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(420px, 100%); display: grid; gap: 16px; justify-items: center; text-align: center; padding: 32px 24px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+  h1 { margin: 8px 0 0; font-size: 22px; letter-spacing: -0.01em; }
+  p { margin: 0; color: var(--muted); }
+  button { min-height: 50px; padding: 8px 26px; border: 0; border-radius: 14px; background: var(--brand); color: var(--on-brand); font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.7; }
+  .wait { font-size: 14px; }
+  .dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #E5A50A; vertical-align: 1px; }
+</style>
+<script>try{var t=localStorage.getItem('yardbook-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+</head>
+<body>
+<main>
+  <svg width="64" height="64" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#0E1A4D"/><rect x="22" y="30" width="9" height="60" rx="3" fill="#fff"/><rect x="35" y="30" width="62" height="16" rx="4" fill="#C8F25A"/><rect x="35" y="52" width="56" height="16" rx="4" fill="#8FA8F5"/><rect x="35" y="74" width="62" height="16" rx="4" fill="#2F5BEA"/></svg>
+  <h1>You're offline</h1>
+  <p>Nothing is lost. Your records are safe, and we'll carry on as soon as you're back online.</p>
+  <button type="button" id="again">Try again</button>
+  <p class="wait" role="status"><span class="dot"></span><span id="state">Waiting for the network…</span></p>
+</main>
+<script>
+  // This page shows in place of the page someone asked for, so reloading opens that page.
+  var again = document.getElementById('again'), state = document.getElementById('state');
+  function tryAgain() {
+    again.disabled = true; state.textContent = 'Checking…';
+    fetch('/manifest.webmanifest', { cache: 'no-store' })
+      .then(function (r) { if (r.ok) location.reload(); else throw 0; })
+      .catch(function () { again.disabled = false; state.textContent = 'Still offline. We\u2019ll keep trying.'; });
+  }
+  again.addEventListener('click', tryAgain);
+  addEventListener('online', tryAgain);
+  setInterval(function () { if (!again.disabled) tryAgain(); }, 8000);
+</script>
+</body>
+</html>

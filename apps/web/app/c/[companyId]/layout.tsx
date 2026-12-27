@@ -11,6 +11,8 @@ import { setOrderLetters } from '@/lib/orders';
 import { CompanyProvider, useCompany, type CompanyView } from '@/components/company-context';
 import { Icon, type IconName } from '@/components/icons';
 import { Brand, Loading, PublicPage } from '@/components/ui';
+import { InstallButton } from '@/components/app-install';
+import { forgetCompany, rememberCompany } from '@/lib/app-install';
 import { login, roleName, useLoad, type Role } from '@/lib/client';
 
 interface Item { href?: string; name: string; icon: IconName; show: boolean; group?: 'company'; count?: number; countLabel?: string }
@@ -47,6 +49,7 @@ function AccountMenu({ name, role, label }: { name: string; role: Role; label: s
         <span className="who"><b>{name}</b><small>{roleName[role]}</small></span>
         <Link href="/companies?choose">Switch company</Link>
         <ThemeSwitch />
+        <InstallButton />
         <button onClick={async () => { await login().signOut(); window.location.replace('/login'); }}>Log out</button>
       </div>
     </details>
@@ -71,6 +74,9 @@ export default function CompanyLayout({ children }: { children: ReactNode }) {
   }, [reload]);
 
   useEffect(() => { if (error?.status === 401) router.replace('/login'); }, [error, router]);
+  // The app icon and its shortcuts open the company used last, unless access to it was removed.
+  useEffect(() => { if (data?.company.id === companyId) rememberCompany(companyId); }, [data, companyId]);
+  useEffect(() => { if (error?.status === 404) forgetCompany(companyId); }, [error, companyId]);
 
   if (error?.status === 404) {
     return <PublicPage title="You cannot open this company" lead="The link may be wrong, or your access was removed.">

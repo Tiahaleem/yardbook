@@ -1,16 +1,10 @@
 'use client';
 // Light, dark, or Auto (follow the phone or computer). Remembered on this device only.
 import { useEffect, useState } from 'react';
+import { THEME_KEY } from '@/lib/theme-script';
 
 export type Theme = 'light' | 'dark' | 'auto';
-const KEY = 'yardbook-theme';
-
-/**
- * Runs before the page draws, so dark mode never flashes white first.
- * The page a customer opens from WhatsApp is the seller's document, so it always stays light.
- */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem('${KEY}');if(location.pathname.indexOf('/doc')===0)t='light';`
-  + `if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`;
+const KEY = THEME_KEY;
 
 export function readTheme(): Theme {
   try { const t = localStorage.getItem(KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch { return 'auto'; }

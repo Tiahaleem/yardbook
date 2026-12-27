@@ -5,6 +5,7 @@ import { Icon } from '@/components/icons';
 import { GettingStarted, StaffWelcome } from '@/components/getting-started';
 import { PlanBar } from '@/components/plan-reminders';
 import { GoalCard } from '@/components/goals';
+import { InstallCard } from '@/components/app-install';
 import { RemindButton, remindedText } from '@/components/reminder';
 import { amount, money, plural, productName } from '@/lib/catalogue';
 import { longDate, orderNo, shortDate, stateTag } from '@/lib/orders';
@@ -39,6 +40,7 @@ export default function HomePage() {
       <PlanBar />
       <GettingStarted />
       <StaffWelcome />
+      <InstallCard />
 
       {me.role === 'OWNER' && sales.waiting > 0 && (
         <Link className="approval-strip" href={`${base}/orders?show=approval`}>
