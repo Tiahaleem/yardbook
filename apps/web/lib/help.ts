@@ -86,9 +86,9 @@ export const GUIDES: Guide[] = [
     ],
   },
   {
-    id: 'whatsapp', section: 'Money', title: 'Send an invoice, receipt or delivery note on WhatsApp', sub: 'With a link to the full copy',
+    id: 'whatsapp', section: 'Money', title: 'Send an invoice, receipt or waybill on WhatsApp', sub: 'With a link to the full copy',
     steps: [
-      'Open the order and press **Invoice**, open a receipt from **Payments**, or open a delivery from **Deliveries**.',
+      'Open the order and press **Invoice**, open a receipt from **Payments**, or open a waybill from **Deliveries**.',
       'Press **Send on WhatsApp**. WhatsApp opens with the customer’s number and a message ready, including a private link to the full document. Check it, then send.',
       'The customer opens the link without an account. They see exactly what the printed copy shows, and can print it or save it as a PDF.',
       'Under the buttons you can see whether the link has been opened. Opening it yourself counts too.',
@@ -102,10 +102,23 @@ export const GUIDES: Guide[] = [
       'Go to **Deliveries**. Under **To send**, press **Load** next to the order. You can also press **Load delivery** on the order itself.',
       'The boxes already show what is left to send, as far as the store allows. Change any number, or put 0 to send it later.',
       'Add the driver’s name, phone and vehicle number.',
-      'Press **Load and print delivery note**. The goods come out of the store count now.',
-      'Print the note and give it to the driver for the customer to sign.',
+      'Press **Load and open the waybill**. The goods come out of the store count now.',
+      'Choose **Waybill only** or **Invoice + waybill**, and how many copies, then press **Print**. Give the waybill to the driver.',
     ],
     tip: 'Customers who pay first must pay before their goods can be loaded. Orders waiting for approval cannot be loaded either.',
+    open: { href: '/deliveries', label: 'Open deliveries' },
+  },
+  {
+    id: 'waybill', section: 'Deliveries', title: 'Print a waybill, alone or with the invoice', sub: 'And labelled copies',
+    intro: 'Every load of goods has its own waybill, numbered like WB-0012. It lists the goods, the driver and the vehicle, with no prices.',
+    steps: [
+      'Open the delivery from **Deliveries**, or press **Load and open the waybill** when you load.',
+      'Choose what you need: **Waybill only**, **Invoice + waybill** (both print in one go, each on its own page), or **Invoice only**.',
+      'Choose how many waybill copies: 1, 2 or 3. Copies are labelled **Customer copy**, **Driver copy** and **Office copy**.',
+      'Press **Print**, or **Send on WhatsApp** to send the same thing to the customer as a private link.',
+      'The driver and your storekeeper sign under **Driver** and **Dispatched by**.',
+    ],
+    tip: 'Yardbook remembers your choice on this phone or computer, so next time it is ready as you like it.',
     open: { href: '/deliveries', label: 'Open deliveries' },
   },
   {
@@ -123,8 +136,8 @@ export const GUIDES: Guide[] = [
     id: 'hand-over', section: 'Deliveries', title: 'A customer collects from the store', sub: 'No driver needed',
     steps: [
       'Open the order and press **Hand over goods**. For an order with a delivery place, press **Load** and tick **The customer is collecting it here**.',
-      'Check the numbers and press **Hand over and print note**. It counts as delivered straight away.',
-      'Ask the customer to sign the printed note.',
+      'Check the numbers and press **Hand over and open the waybill**. It counts as delivered straight away.',
+      'Print the waybill and ask the customer to sign it under **Collected by**.',
     ],
   },
   {

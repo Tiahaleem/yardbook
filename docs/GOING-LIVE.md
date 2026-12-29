@@ -93,7 +93,7 @@ Check each host's pricing page for today's prices. Roughly:
    npm.cmd run migrate
    ```
 
-**Check:** it lists `Applied 001_…` through `Applied 016_prices_statements.sql`, then `Database is up to date.`
+**Check:** it lists `Applied 001_…` through `Applied 017_waybills.sql`, then `Database is up to date.`
 In Supabase's **Table Editor**, choose the schema `app` and you will see `companies`, `orders` and the other tables.
 
 ### 2d. Give the backend its own limited login

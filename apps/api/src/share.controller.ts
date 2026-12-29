@@ -8,7 +8,7 @@ import { id, notFound, parse, Problem } from './problem.js';
 import { deliveryNo, orderNo, receiptNo } from './values.js';
 
 const EVERYONE: Role[] = ['OWNER', 'MANAGER', 'SALES'];
-const KINDS = ['INVOICE', 'RECEIPT', 'DELIVERY', 'PRICES', 'STATEMENT'] as const;
+const KINDS = ['INVOICE', 'RECEIPT', 'DELIVERY', 'DELIVERY_INVOICE', 'PRICES', 'STATEMENT'] as const;
 type Kind = (typeof KINDS)[number];
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-12-01.');
 const which = z.object({ kind: z.enum(KINDS), id: z.string().uuid() });
@@ -16,7 +16,7 @@ const which = z.object({ kind: z.enum(KINDS), id: z.string().uuid() });
 const making = which.extend({ from: DAY.nullable().optional(), to: DAY.nullable().optional() });
 const TOKEN = /^[A-Za-z0-9_-]{24}$/;
 
-/** The document a link points at, as named in History: "invoice LE-1042", "receipt R-0004", "delivery note D-0003". */
+/** The document a link points at, as named in History: "invoice LE-1042", "receipt R-0004", "waybill WB-0003". */
 async function nameOf(db: pg.PoolClient, me: Me, companyId: string, kind: Kind, targetId: string) {
   if (kind === 'PRICES') {
     // The price list belongs to the company itself.
@@ -34,7 +34,8 @@ async function nameOf(db: pg.PoolClient, me: Me, companyId: string, kind: Kind, 
     [companyId, targetId])).rows[0];
   if (!row) throw notFound();
   return kind === 'INVOICE' ? `invoice ${orderNo(me.prefix, row.number)}`
-    : kind === 'RECEIPT' ? `receipt ${receiptNo(row.number)}` : `delivery note ${deliveryNo(row.number)}`;
+    : kind === 'RECEIPT' ? `receipt ${receiptNo(row.number)}`
+    : kind === 'DELIVERY_INVOICE' ? `invoice and waybill ${deliveryNo(row.number)}` : `waybill ${deliveryNo(row.number)}`;
 }
 
 /**

@@ -1,13 +1,15 @@
 'use client';
-// What a customer sees when they open a link from WhatsApp: the invoice, receipt or delivery note,
+// What a customer sees when they open a link from WhatsApp: the invoice, receipt or waybill (or both),
 // exactly as printed, with a button to print or save it. No account needed.
 import { useEffect, useRef, useState } from 'react';
-import { DeliveryDoc, InvoiceDoc, PriceListDoc, ReceiptDoc, StatementDoc, type DeliveryData, type InvoiceData, type PricesData, type ReceiptData, type StatementData } from '@/components/documents';
+import { WaybillDoc, InvoiceDoc, PriceListDoc, ReceiptDoc, StatementDoc, type DeliveryData, type InvoiceData, type PricesData, type ReceiptData, type StatementData } from '@/components/documents';
 import { APP_NAME, Mark } from '@/components/ui';
 
 type Shared = ({ kind: 'INVOICE' } & InvoiceData) | ({ kind: 'RECEIPT' } & ReceiptData) | ({ kind: 'DELIVERY' } & DeliveryData)
+  | ({ kind: 'DELIVERY_INVOICE' } & DeliveryData & { invoice: InvoiceData })
   | ({ kind: 'PRICES' } & PricesData) | ({ kind: 'STATEMENT' } & StatementData);
-const KIND_NAME: Record<Shared['kind'], string> = { INVOICE: 'Invoice', RECEIPT: 'Receipt', DELIVERY: 'Delivery note', PRICES: 'Price list', STATEMENT: 'Statement' };
+const KIND_NAME: Record<Shared['kind'], string> = { INVOICE: 'Invoice', RECEIPT: 'Receipt', DELIVERY: 'Waybill', DELIVERY_INVOICE: 'Invoice and waybill',
+  PRICES: 'Price list', STATEMENT: 'Statement' };
 
 export default function SharedDocument() {
   const [doc, setDoc] = useState<(Shared & { prefix: string }) | null>(null);
@@ -44,7 +46,13 @@ export default function SharedDocument() {
           </div>
           {doc.kind === 'INVOICE' && <InvoiceDoc data={doc} no={no} />}
           {doc.kind === 'RECEIPT' && <ReceiptDoc data={doc} no={no} />}
-          {doc.kind === 'DELIVERY' && <DeliveryDoc data={doc} no={no} />}
+          {doc.kind === 'DELIVERY' && <WaybillDoc data={doc} no={no} />}
+          {doc.kind === 'DELIVERY_INVOICE' && (
+            <div className="print-pack">
+              <div className="print-page"><InvoiceDoc data={doc.invoice} no={no} /></div>
+              <div className="print-page"><WaybillDoc data={doc} no={no} /></div>
+            </div>
+          )}
           {doc.kind === 'PRICES' && <PriceListDoc data={doc} />}
           {doc.kind === 'STATEMENT' && <StatementDoc data={doc} no={no} />}
           <p className="doc-made no-print">Sent with <Mark size={18} /> {APP_NAME}</p>

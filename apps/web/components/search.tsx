@@ -149,7 +149,7 @@ export function Search({ companyId, phone = false }: { companyId: string; phone?
           <div className="search-screen" role="dialog" aria-modal="true" aria-label="Search">
             <div className="search-bar"><SearchIcon />{field}
               <button type="button" className="text-button" onClick={() => { setOpen(false); setText(''); }}>Cancel</button></div>
-            {list || <p className="hint search-empty">Type a customer, a phone number, a product, or a number like 1042, R-0004 or D-0003.</p>}
+            {list || <p className="hint search-empty">Type a customer, a phone number, a product, or a number like 1042, R-0004 or WB-0003.</p>}
           </div>
         )}
       </>

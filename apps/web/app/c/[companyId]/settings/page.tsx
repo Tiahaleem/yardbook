@@ -55,7 +55,7 @@ export default function SettingsPage() {
             <h2>Company</h2>
             <Field label="Company name" value={values.name} error={fields.name} onChange={(e) => set({ name: e.target.value })} />
             <Field label="Phone number" type="tel" value={values.phone} error={fields.phone} onChange={(e) => set({ phone: e.target.value })} />
-            <Field label="Store address (optional)" value={values.address} error={fields.address} hint="Shown on invoices and delivery notes."
+            <Field label="Store address (optional)" value={values.address} error={fields.address} hint="Shown on invoices and waybills."
               onChange={(e) => set({ address: e.target.value })} />
           </section>
 

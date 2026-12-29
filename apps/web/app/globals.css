@@ -166,7 +166,7 @@
     --c-fff4d6: #4D401D;
   }
 }
-/* Invoices, receipts and delivery notes always look like white paper, even in dark mode. */
+/* Invoices, receipts and waybills always look like white paper, even in dark mode. */
 .receipt {
   --ink: #0F172A; --muted: #5A6478; --soft: #3B4458; --line: #E3E7F0; --line-soft: #EDF0F6; --edge: #B6BFD1;
   --ground: #F5F7FB; --navy: #0E1A4D; --navy-2: #22337A; --navy-text: #C7D0F0;
@@ -670,7 +670,7 @@ textarea:focus { outline: 3px solid var(--c-bccbfa); outline-offset: 0; border-c
 }
 @media (max-width: 600px) { .receipt .right { text-align: left; } }
 
-/* Deliveries, delivery notes and invoices */
+/* Deliveries, waybills and invoices */
 .trips li { grid-template-columns: 1fr; gap: 10px; align-items: center; }
 .trips li > div small { display: block; }
 .trips .what { color: var(--ink); font-size: 15px; margin-top: 2px; }
@@ -1223,3 +1223,39 @@ button.more-row { width: 100%; padding: 0; border: 0; border-top: 1px solid var(
 .app-bar.offline { padding: 10px 16px; background: var(--warn-bg); color: var(--warn); border: 1px solid currentColor; box-shadow: 0 10px 28px rgb(15 23 42 / 14%); }
 .app-bar-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 @media (max-width: 899px) { .app-bar { width: calc(100vw - 24px); } .app-bar span:first-child { flex: 1; } }
+
+/* Waybills: labelled copies, signatures, and printing several documents in one go */
+.copy-label { display: inline-block !important; margin-bottom: 6px; padding: 2px 10px; border: 1.5px solid var(--navy); border-radius: 999px;
+  color: var(--navy); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.receipt.waybill th.n, .receipt.waybill td.n { width: 32px; color: var(--muted); }
+.receipt.waybill th:nth-child(2), .receipt.waybill td:nth-child(2) { text-align: left; }
+.receipt.waybill th.n, .receipt.waybill td.n { text-align: left; }
+.receipt.waybill th:nth-child(3), .receipt.waybill td:nth-child(3) { text-align: right; }
+.receipt.waybill tfoot td { padding: 10px 6px 0; border-top: 2px solid var(--line); font-weight: 700; }
+.waybill-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 10px; }
+.waybill-signs > div > b { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+.sign-line { height: 46px; border-bottom: 1px solid var(--ink); display: flex; align-items: flex-end; }
+.sign-line.short { width: 60%; }
+.sign-line span { transform: translateY(20px); color: var(--muted); font-size: 12px; }
+.waybill-signs .sign-line + .sign-line { margin-top: 14px; }
+.receipt.waybill .waybill-signs + footer { margin-top: 20px; }
+.print-pack { display: grid; gap: 20px; }
+.extra-copy { display: none; }
+.print-choice { display: grid; gap: 14px; }
+.segmented { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border-radius: 14px; background: var(--c-f6f8fe); border: 1px solid var(--line); width: fit-content; max-width: 100%; }
+.segmented button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: none; color: var(--soft); font: inherit; font-weight: 600; cursor: pointer; }
+.segmented button[aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(15 23 42 / 14%); outline: 1.5px solid var(--brand); }
+.segmented.small button { min-width: 46px; padding: 0 12px; }
+.copies { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.copies > span { font-weight: 600; }
+@media (max-width: 600px) {
+  .segmented:not(.small) { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  .segmented:not(.small) button { min-height: 52px; padding: 4px 6px; font-size: 14px; line-height: 1.25; }
+  .waybill-signs { gap: 18px; }
+}
+@media print {
+  .print-pack { display: block; }
+  .extra-copy { display: block; }
+  .print-page + .print-page { break-before: page; page-break-before: always; }
+  .copy-label { color: #000; border-color: #000; }
+}

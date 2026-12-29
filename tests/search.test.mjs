@@ -40,6 +40,8 @@ test('One search finds orders, customers, products, payments and deliveries', as
   assert.equal((await search('R-0001')).payments.items[0].id, paid.id);
   assert.equal((await search('778812')).payments.items[0].id, paid.id);
   assert.equal((await search('D-0001')).deliveries.items[0].id, sent.id);
+  assert.equal((await search('WB-0001')).deliveries.items[0].id, sent.id);
+  assert.equal((await search('wb1')).deliveries.items[0].id, sent.id);
   assert.equal((await search('musa')).deliveries.items[0].id, sent.id);
   assert.equal((await search('kja123')).deliveries.items[0].id, sent.id);
   assert.equal((await search('R-0001')).orders.items.length, 0, '"R-" is a receipt, not an order');

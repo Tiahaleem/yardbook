@@ -95,5 +95,5 @@ export function addDays(date: string, days: number) {
 /** Receipt numbers are shown like R-0042. Keep in step with receiptNo() in the web app. */
 export const receiptNo = (n: number) => `R-${String(n).padStart(4, '0')}`;
 
-/** Delivery numbers are shown like D-0042. Keep in step with deliveryNo() in the web app and the database. */
-export const deliveryNo = (n: number) => `D-${String(n).padStart(4, '0')}`;
+/** Waybill (delivery) numbers are shown like WB-0042. Keep in step with deliveryNo() in the web app and the database. */
+export const deliveryNo = (n: number) => `WB-${String(n).padStart(4, '0')}`;

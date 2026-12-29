@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCompany } from '@/components/company-context';
 import { Loading } from '@/components/ui';
-import { money } from '@/lib/catalogue';
+import { invoiceMessage } from '@/lib/messages';
 import { CustomerLinkLine, SendOnWhatsApp, useCustomerLink } from '@/components/customer-link';
 import { InvoiceDoc } from '@/components/documents';
 import { useLoad } from '@/lib/client';
-import { longDate, orderNo, type OrderView } from '@/lib/orders';
+import { deliveryNo, orderNo, type OrderView } from '@/lib/orders';
 import { HowTo } from '@/components/help';
 
 export default function InvoicePage() {
@@ -19,9 +19,9 @@ export default function InvoicePage() {
   if (!data) return <Loading error={error} retry={reload} />;
   const { order: o, customer } = data;
   const bank = company.accountNumber ? `${company.bankName}, ${company.accountName}, ${company.accountNumber}` : '';
-  const message = `${company.name}: invoice ${orderNo(o.number)} for ${customer.name}. Total ${money(o.totalKobo)}`
-    + `${o.paidKobo !== '0' ? `, paid ${money(o.paidKobo)}` : ''}. ${o.owedKobo === '0' ? 'Fully paid. Thank you!' : `Balance due ${money(o.owedKobo)} by ${longDate(o.dueOn)}.`}`
-    + `${bank && o.owedKobo !== '0' ? ` Pay into: ${bank}.` : ''}`;
+  const message = invoiceMessage(company, o, customer.name);
+  // A waybill belongs to a load of goods, so it is printed from the delivery, with this invoice if wanted.
+  const trips = data.deliveries.filter((d) => d.status !== 'CANCELLED');
 
   return (
     <>
@@ -36,6 +36,11 @@ export default function InvoicePage() {
       <CustomerLinkLine share={share} />
       {!bank && me.role === 'OWNER' && (
         <p className="note no-print">Add your bank details and RC number in <Link href={`${base}/settings`}>Settings</Link> so they show on invoices.</p>
+      )}
+      {trips.length > 0 && (
+        <p className="note no-print">Print it with a waybill:{' '}
+          {trips.map((d, i) => <span key={d.id}>{i > 0 && ' · '}<Link href={`${base}/deliveries/${d.id}?pack=both`}>{deliveryNo(d.number)}</Link></span>)}
+        </p>
       )}
       {o.status === 'NEEDS_APPROVAL' && <p className="note no-print">This order still needs the owner’s approval. The invoice is marked as a draft until then.</p>}
 

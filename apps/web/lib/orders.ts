@@ -136,8 +136,8 @@ export interface PaymentRow {
 
 export type DeliveryState = 'WAITING' | 'PART' | 'ON_THE_WAY' | 'DELIVERED';
 export type DeliveryStatus = 'ON_THE_WAY' | 'DELIVERED' | 'CANCELLED';
-/** Delivery numbers are shown like D-0042. Keep in step with deliveryNo() in the backend. */
-export const deliveryNo = (n: number) => `D-${String(n).padStart(4, '0')}`;
+/** Waybill (delivery) numbers are shown like WB-0042. Keep in step with deliveryNo() in the backend. */
+export const deliveryNo = (n: number) => `WB-${String(n).padStart(4, '0')}`;
 export const deliveryTag: Record<DeliveryState, { text: string; tone: string }> = {
   WAITING: { text: 'Not sent', tone: 'grey' }, PART: { text: 'Part delivered', tone: 'blue' },
   ON_THE_WAY: { text: 'On the way', tone: 'navy' }, DELIVERED: { text: 'Delivered', tone: 'ok' },

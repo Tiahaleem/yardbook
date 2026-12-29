@@ -7,7 +7,7 @@ import { order, shop } from './shop.mjs';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(new Date());
 const open = (token) => call(null, 'POST', '/shared', { token });
 
-test('A customer link opens one invoice, receipt or delivery note, with no account, until it is switched off', async () => {
+test('A customer link opens one invoice, receipt or waybill (or the invoice and waybill together), with no account, until it is switched off', async () => {
   const s = await shop();
   const made = (await call(s.ada, 'POST', `${s.path}/orders`, order(s, [{ productId: s.panel, quantity: '2', price: '15000' }]))).body;
   const view = (await call(s.ada, 'GET', `${s.path}/orders/${made.id}`)).body;
@@ -43,7 +43,7 @@ test('A customer link opens one invoice, receipt or delivery note, with no accou
   assert.equal(seen.opens, 1);
   assert.ok(seen.lastOpenedAt);
 
-  // A receipt and a delivery note.
+  // A receipt and a waybill.
   const paid = (await call(s.ada, 'POST', `${s.path}/payments`, { requestId: randomUUID(), customerId: s.palmview, orderId: made.id,
     amount: '10,000', method: 'TRANSFER', paidOn: today(), reference: 'GTB-1', note: '' })).body;
   const receiptView = (await call(s.ada, 'GET', `${s.path}/payments/${paid.id}`)).body;
@@ -61,6 +61,21 @@ test('A customer link opens one invoice, receipt or delivery note, with no accou
   assert.equal(note.delivery.driverName, 'Musa Bello');
   assert.equal(note.delivery.orderNumber, view.order.number);
   assert.deepEqual(note.lines.map((l) => l.loaded), ['2.000']);
+
+  // The invoice and the waybill together: one link that opens both, for the order the delivery belongs to.
+  const bothLink = (await call(s.bayo, 'POST', `${s.path}/links`, { kind: 'DELIVERY_INVOICE', id: sent.id })).body.link.token;
+  assert.notEqual(bothLink, (await call(s.ada, 'GET', `${s.path}/links?kind=DELIVERY&id=${sent.id}`)).body.link.token, 'its own link');
+  const both = (await open(bothLink)).body;
+  assert.equal(both.kind, 'DELIVERY_INVOICE');
+  assert.equal(both.delivery.vehicle, 'KJA 123 XY');
+  assert.deepEqual(both.lines.map((l) => l.loaded), ['2.000']);
+  assert.equal(both.invoice.order.number, view.order.number);
+  assert.equal(both.invoice.order.totalKobo, view.order.totalKobo);
+  assert.equal(both.invoice.order.paidKobo, '1000000', 'the invoice shows the payment made since');
+  assert.ok(!JSON.stringify(both).includes('"takenBy"'));
+  assert.ok((await lines('LINK_MADE')).some((l) => /^Customer link for invoice and waybill WB-\d{4}$/.test(l.details)));
+  // An order is not a delivery: the combined link needs the delivery.
+  assert.equal((await call(s.ada, 'POST', `${s.path}/links`, { kind: 'DELIVERY_INVOICE', id: made.id })).status, 404);
 
   // Switched off: the old link stops working, and a new one is different.
   assert.equal((await call(s.ada, 'POST', `${s.path}/links/stop`, { kind: 'INVOICE', id: made.id })).status, 200);

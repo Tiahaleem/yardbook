@@ -108,7 +108,7 @@ test('Payments and deliveries reach the owner and managers', async () => {
     lines: [{ productId: s.panel, arrived: '1', broken: '0', returned: '1' }] });
   const n = (await bell(s, s.kemi)).items[0];
   assert.equal(n.kind, 'DELIVERY');
-  assert.match(n.text, /^D-0001 for [A-Z]{2}-\d+, Palmview Builders: 1 piece Panel 100mm sent back$/);
+  assert.match(n.text, /^WB-0001 for [A-Z]{2}-\d+, Palmview Builders: 1 piece Panel 100mm sent back$/);
 });
 
 test('Private to each person; marking read; another company sees nothing', async () => {

@@ -150,7 +150,7 @@ export class DeliveriesController {
     }
   }
 
-  /** Everything a delivery note shows. */
+  /** Everything a waybill shows. */
   @Get(':deliveryId')
   one(@CurrentUser() user: User, @Param('companyId') companyId: string, @Param('deliveryId') deliveryId: string) {
     return this.database.inCompany(user, id(companyId), EVERYONE, async (db, me) => {

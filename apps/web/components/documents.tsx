@@ -110,43 +110,62 @@ export interface DeliveryData {
   lines: { productId: string; name: string; spec: string; unit: string; loaded: string; arrived: string | null; broken: string | null; returned: string | null }[];
 }
 
-export function DeliveryDoc({ data, no }: { data: DeliveryData; no: No }) {
+/** Totals per unit, such as "400 bags · 2,000 pieces". Different units are never added together. */
+function totalsByUnit(lines: { unit: string; loaded: string }[]) {
+  const byUnit = new Map<string, number>();
+  for (const l of lines) byUnit.set(l.unit, (byUnit.get(l.unit) ?? 0) + Number(l.loaded));
+  return [...byUnit].map(([unit, total]) => `${amount(total.toFixed(3))} ${plural(unit, total.toFixed(3))}`).join(' · ');
+}
+
+/**
+ * The waybill that travels with the goods. No prices: the driver and the site don't need them.
+ * `copy` labels a printed copy, such as "Driver copy".
+ */
+export function WaybillDoc({ data, no, copy }: { data: DeliveryData; no: No; copy?: string }) {
   const { company: shop, delivery: d, lines } = data;
+  const delivered = d.status === 'DELIVERED';
   return (
-    <article className={d.status === 'CANCELLED' ? 'receipt void' : 'receipt'}>
+    <article className={`receipt waybill${d.status === 'CANCELLED' ? ' void' : ''}`}>
       <header>
         <div><b className="shop">{shop.name}</b><small>{[shop.address, shop.phone].filter(Boolean).join(' · ')}</small>
           {shop.rcNumber && <small>RC {shop.rcNumber.replace(/^RC\s*/i, '')}</small>}</div>
-        <div className="right"><span className="kind">Delivery note</span><b>{deliveryNo(d.number)}</b><small>{longDate(d.createdAt)}</small>
+        <div className="right">{copy && <span className="copy-label">{copy}</span>}
+          <span className="kind">Waybill</span><b>{deliveryNo(d.number)}</b><small>{longDate(d.createdAt)}</small>
           <small>Order {no(d.orderNumber)}</small></div>
       </header>
       <div className="note-grid">
         <div><small>Customer</small><b>{d.customer}</b><span>{[d.contactName, d.phone].filter(Boolean).join(' · ')}</span></div>
         <div><small>{d.collected ? 'Collected' : 'Deliver to'}</small>
-          {d.collected ? <b>At the store</b> : <><b>{d.address}</b><span>{d.landmark}</span><span>{d.receiverName} · {d.receiverPhone}</span></>}</div>
-        {!d.collected && <div><small>Driver</small><b>{d.driverName || '—'}</b><span>{[d.driverPhone, d.vehicle].filter(Boolean).join(' · ')}</span></div>}
+          {d.collected ? <b>At the store</b> : <><b>{d.address}</b>{d.landmark && <span>{d.landmark}</span>}
+            {(d.receiverName || d.receiverPhone) && <span>Receiver: {[d.receiverName, d.receiverPhone].filter(Boolean).join(' · ')}</span>}</>}</div>
+        {!d.collected && <div><small>Driver</small><b>{d.driverName || '—'}</b>{d.driverPhone && <span>{d.driverPhone}</span>}</div>}
+        {!d.collected && <div><small>Vehicle</small><b>{d.vehicle || '—'}</b></div>}
       </div>
       <table>
-        <thead><tr><th>Product</th><th>Quantity</th>{d.status === 'DELIVERED' && <><th>Arrived</th><th>Broken / back</th></>}</tr></thead>
+        <thead><tr><th className="n">#</th><th>Goods</th><th>Quantity</th>{delivered && <><th>Arrived</th><th>Broken / back</th></>}</tr></thead>
         <tbody>
-          {lines.map((l) => (
+          {lines.map((l, i) => (
             <tr key={l.productId}>
-              <td>{productName(l)}</td><td>{amount(l.loaded)} {plural(l.unit, l.loaded)}</td>
-              {d.status === 'DELIVERED' && <><td>{amount(l.arrived!)}</td>
+              <td className="n">{i + 1}</td><td>{productName(l)}</td><td>{amount(l.loaded)} {plural(l.unit, l.loaded)}</td>
+              {delivered && <><td>{amount(l.arrived!)}</td>
                 <td>{Number(l.broken) || Number(l.returned) ? `${amount(l.broken!)} broken, ${amount(l.returned!)} back` : '—'}</td></>}
             </tr>
           ))}
         </tbody>
+        <tfoot><tr><td className="n" /><td>{lines.length === 1 ? '1 item' : `${lines.length} items`}</td><td>{totalsByUnit(lines)}</td>
+          {delivered && <><td /><td /></>}</tr></tfoot>
       </table>
       {d.note && <p className="small">Note: {d.note}</p>}
-      {d.status === 'DELIVERED' ? (
+      {delivered ? (
         <p className="balance">{d.collected ? 'Handed over' : 'Arrived'}{d.receivedBy ? `, received by ${d.receivedBy}` : ''}. Confirmed by {d.confirmedBy} on {longDate(d.confirmedAt!)} at {clock(d.confirmedAt!)}.
           {d.confirmNote && <><br /><span className="muted">{d.confirmNote}</span></>}</p>
       ) : null}
-      <div className="signs">
-        <div><span>Received by (name)</span></div><div><span>Signature</span></div><div><span>Date</span></div>
+      <div className="waybill-signs">
+        {(d.collected ? ['Handed over by', 'Collected by'] : ['Dispatched by', 'Driver']).map((who) => (
+          <div key={who}><b>{who}</b><div className="sign-line"><span>Name and signature</span></div><div className="sign-line short"><span>Date</span></div></div>
+        ))}
       </div>
-      <footer>Loaded by {d.loadedBy} on {longDate(d.createdAt)} at {clock(d.createdAt)}. Please check the goods before signing.</footer>
+      <footer>Loaded by {d.loadedBy} on {longDate(d.createdAt)} at {clock(d.createdAt)}.{d.collected ? '' : ' Please check the goods on arrival.'}</footer>
     </article>
   );
 }

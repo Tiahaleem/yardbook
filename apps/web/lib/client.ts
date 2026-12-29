@@ -67,6 +67,7 @@ export function useLoad<T>(path: string, { keep = false } = {}) {
   const [state, setState] = useState<{ data?: T; error?: ApiError }>({});
   const latest = useRef(0);
   const reload = useCallback(async () => {
+    if (!path) return; // nothing to load yet
     const mine = ++latest.current;
     try {
       const data = await api<T>(path);

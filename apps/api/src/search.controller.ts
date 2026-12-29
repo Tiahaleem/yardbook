@@ -22,13 +22,14 @@ export class SearchController {
     const text = typeof q === 'string' ? q.trim().replace(/\s+/g, ' ').slice(0, 80) : '';
     const none = { items: [], more: false };
     const empty = { orders: none, customers: none, products: none, payments: none, deliveries: none };
-    return this.database.inCompany(user, id(companyId), EVERYONE, async (db) => {
+    return this.database.inCompany(user, id(companyId), EVERYONE, async (db, me) => {
       if (text.length < 2 && !/^\d$/.test(text)) return { q: text, ...empty };
       const like = likePattern(text);
-      // "LE-1042", "le1042" or "1042" all mean order 1042. "R-0004" is a receipt, "D-0003" a delivery.
-      const orderNumber = /^(?:[a-z]{2,4}-?)?(\d{1,9})$/i.exec(text)?.[1];
+      // "LE-1042", "le1042" or "1042" all mean order 1042. "R-0004" is a receipt, "WB-0003" a waybill (older ones said "D-0003").
+      const waybill = /^wb-?\d/i.test(text) && me.prefix !== 'WB';
+      const orderNumber = waybill ? undefined : /^(?:[a-z]{2,4}-?)?(\d{1,9})$/i.exec(text)?.[1];
       const receipt = /^(?:r-?)?(\d{1,9})$/i.exec(text)?.[1];
-      const delivery = /^(?:d-?)?(\d{1,9})$/i.exec(text)?.[1];
+      const delivery = /^(?:wb-?|d-?)?(\d{1,9})$/i.exec(text)?.[1];
       const digits = text.replace(/\D/g, '');
       const num = (s?: string) => (s ? Number(s) : null);
 
@@ -62,7 +63,7 @@ export class SearchController {
          where d.company_id = $1 and (d.number = $3 or d.driver_name ilike $2 or d.vehicle ilike $2
            or replace(d.vehicle, ' ', '') ilike replace($2, ' ', '') or c.name ilike $2)
          order by (d.number = $3) desc nulls last, d.number desc limit $4`,
-        [companyId, like, /^d/i.test(text) || /^\d+$/.test(text) ? num(delivery) : null, EACH + 1])).rows;
+        [companyId, like, /^(?:d|wb)/i.test(text) || /^\d+$/.test(text) ? num(delivery) : null, EACH + 1])).rows;
 
       const cut = <T>(rows: T[]) => ({ items: rows.slice(0, EACH), more: rows.length > EACH });
       return { q: text, orders: cut(orders), customers: cut(customers), products: cut(products), payments: cut(payments), deliveries: cut(deliveries) };

@@ -121,7 +121,7 @@ function LoadDelivery() {
                 checked={collected} onChange={(e) => setCollected(e.target.checked)} />
             )}
             {handOver ? (
-              <p className="note">{order.customer} takes the goods from the store now. You can print a delivery note for them to sign.</p>
+              <p className="note">{order.customer} takes the goods from the store now. You can print a waybill for them to sign.</p>
             ) : (
               <>
                 <p className="small"><b>Going to</b><br />{order.address}{order.landmark ? ` (${order.landmark})` : ''}<br />
@@ -140,7 +140,7 @@ function LoadDelivery() {
               <textarea rows={2} maxLength={300} value={driver.note} onChange={(e) => setDriver({ ...driver, note: e.target.value })} /></label>
             <Alert>{fields.lines ?? problem}</Alert>
             <button type="button" className="button" disabled={busy || chosen.length === 0} onClick={save}>
-              {busy ? 'Saving…' : handOver ? 'Hand over and print note' : 'Load and print delivery note'}
+              {busy ? 'Saving…' : handOver ? 'Hand over and open the waybill' : 'Load and open the waybill'}
             </button>
             <p className="hint">{handOver ? 'The goods come out of your store count now.' : 'The goods come out of your store count now. Confirm what arrived when the driver is back.'}</p>
           </aside>

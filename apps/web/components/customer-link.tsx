@@ -6,10 +6,11 @@ import { Dialog } from '@/components/ui';
 import { api, asApiError } from '@/lib/client';
 import { clock, longDate } from '@/lib/orders';
 
-export type LinkKind = 'INVOICE' | 'RECEIPT' | 'DELIVERY' | 'PRICES' | 'STATEMENT';
+export type LinkKind = 'INVOICE' | 'RECEIPT' | 'DELIVERY' | 'DELIVERY_INVOICE' | 'PRICES' | 'STATEMENT';
 interface Link { token: string; createdAt: string; createdBy: string; opens: number; lastOpenedAt: string | null }
 
-const NAMES: Record<LinkKind, string> = { INVOICE: 'invoice', RECEIPT: 'receipt', DELIVERY: 'delivery note', PRICES: 'price list', STATEMENT: 'statement' };
+const NAMES: Record<LinkKind, string> = { INVOICE: 'invoice', RECEIPT: 'receipt', DELIVERY: 'waybill', DELIVERY_INVOICE: 'invoice and waybill',
+  PRICES: 'price list', STATEMENT: 'statement' };
 
 /** A Nigerian number like 0803 555 0103 becomes 2348035550103 for WhatsApp. No number: WhatsApp asks who to send to. */
 export const whatsappNumber = (phone: string) => {
@@ -24,6 +25,7 @@ export function useCustomerLink(companyId: string, kind: LinkKind, targetId: str
   const [link, setLink] = useState<Link | null | undefined>(undefined);
   const path = `/companies/${companyId}/links`;
   const load = useCallback(async () => {
+    if (!targetId) return; // not known yet (for example the order of a delivery still loading)
     try { setLink((await api<{ link: Link | null }>(`${path}?kind=${kind}&id=${targetId}`)).link); } catch { setLink(null); }
   }, [path, kind, targetId]);
   useEffect(() => { void load(); }, [load]);

@@ -22,7 +22,7 @@ const PLANS: { key: Plan; name: string; who: string; popular?: boolean }[] = [
   { key: 'BUSINESS', name: 'Business', who: 'Up to 10 staff', popular: true },
   { key: 'ENTERPRISE', name: 'Enterprise', who: 'As many staff as you need' },
 ];
-const EVERYTHING = ['Orders, invoices and receipts', 'Stock, deliveries and delivery notes', 'Credit limits and approvals', 'All reports and Excel downloads'];
+const EVERYTHING = ['Orders, invoices and receipts', 'Stock, deliveries and waybills', 'Credit limits and approvals', 'All reports and Excel downloads'];
 const channelName: Record<string, string> = { card: 'Card', bank: 'Bank', bank_transfer: 'Bank transfer', ussd: 'USSD', mobile_money: 'Mobile money', qr: 'QR' };
 
 function Billing() {

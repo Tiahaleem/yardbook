@@ -6,10 +6,11 @@ import { useCompany } from '@/components/company-context';
 import { Alert, Dialog, Field, Loading } from '@/components/ui';
 import { amount, plural, productName } from '@/lib/catalogue';
 import { api, asApiError, useLoad } from '@/lib/client';
-import { deliveryNo, longDate, orderNo, quantityOf, type DeliveryStatus } from '@/lib/orders';
+import { deliveryNo, longDate, orderNo, quantityOf, type DeliveryStatus, type OrderView } from '@/lib/orders';
 import { HowTo } from '@/components/help';
 import { CustomerLinkLine, SendOnWhatsApp, useCustomerLink } from '@/components/customer-link';
-import { DeliveryDoc } from '@/components/documents';
+import { PrintChoice, PrintPack, usePrintChoice } from '@/components/print-pack';
+import { invoiceAndWaybillMessage, invoiceMessage, waybillMessage } from '@/lib/messages';
 
 interface Note {
   delivery: { id: string; number: number; status: DeliveryStatus; collected: boolean; driverName: string; driverPhone: string; vehicle: string;
@@ -27,7 +28,9 @@ const n = (t: string, d: number) => (t.trim() === '' ? 0 : quantityOf(t, d) === 
 function DeliveryPage() {
   const { company, refresh } = useCompany();
   const { deliveryId } = useParams<{ deliveryId: string }>();
-  const isNew = useSearchParams().get('new');
+  const params = useSearchParams();
+  const isNew = params.get('new');
+  const choice = usePrintChoice(params.get('pack'));
   const { data, error, reload } = useLoad<Note>(`/companies/${company.id}/deliveries/${deliveryId}`);
   const [confirming, setConfirming] = useState(false);
   const [got, setGot] = useState<Got>({});
@@ -39,7 +42,11 @@ function DeliveryPage() {
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const base = `/c/${company.id}`;
-  const share = useCustomerLink(company.id, 'DELIVERY', deliveryId);
+  const shareWaybill = useCustomerLink(company.id, 'DELIVERY', deliveryId);
+  const shareBoth = useCustomerLink(company.id, 'DELIVERY_INVOICE', deliveryId);
+  const shareInvoice = useCustomerLink(company.id, 'INVOICE', data?.delivery.orderId ?? '');
+  // The invoice of the order this load belongs to, for "Invoice + waybill" and "Invoice only".
+  const order = useLoad<OrderView>(data ? `/companies/${company.id}/orders/${data.delivery.orderId}` : '');
 
   useEffect(() => {
     if (!data) return;
@@ -49,12 +56,13 @@ function DeliveryPage() {
 
   if (!data) return <Loading error={error} retry={reload} />;
   const { delivery: d, lines, company: shop } = data;
-  const driver = [d.driverName, d.driverPhone && `(${d.driverPhone})`].filter(Boolean).join(' ');
-  const message = `${shop.name}: delivery note ${deliveryNo(d.number)} for order ${orderNo(d.orderNumber)}, ${d.customer}. `
-    + (d.status === 'CANCELLED' ? 'This delivery was cancelled.'
-      : d.status === 'DELIVERED' ? `${d.collected ? 'Collected at the store' : 'Delivered'}${d.receivedBy ? `, received by ${d.receivedBy}` : ''}. Thank you!`
-      : d.collected ? 'Ready to collect at the store.'
-      : `Your goods are on the way${driver ? ` with ${driver}` : ''}${d.vehicle ? `, vehicle ${d.vehicle}` : ''}.`);
+  const invoice = order.data ? { ...order.data, company } : null;
+  const { pack } = choice;
+  const share = pack === 'WAYBILL' ? shareWaybill : pack === 'BOTH' ? shareBoth : shareInvoice;
+  const message = pack === 'WAYBILL' || !invoice ? waybillMessage(shop, d)
+    : pack === 'BOTH' ? invoiceAndWaybillMessage(company, invoice.order, d) : invoiceMessage(company, invoice.order, invoice.customer.name);
+  const printLabel = pack === 'WAYBILL' ? 'Print waybill' : pack === 'BOTH' ? 'Print invoice + waybill' : 'Print invoice';
+  const waiting = pack !== 'WAYBILL' && !invoice;
 
   async function post(path: string, body: object) {
     setBusy(true);
@@ -76,20 +84,23 @@ function DeliveryPage() {
   return (
     <>
       <div className="page-top no-print">
-        <div><Link href={`${base}/deliveries`}>← Deliveries</Link><h1>Delivery {deliveryNo(d.number)}</h1>
+        <div><Link href={`${base}/deliveries`}>← Deliveries</Link><h1>Waybill {deliveryNo(d.number)}</h1>
           <p className="lead">For <Link href={`${base}/orders/${d.orderId}`}>{orderNo(d.orderNumber)}</Link>, {d.customer}</p>
-          <HowTo topic="confirm-delivery" /></div>
+          <HowTo topic="waybill" label="How do I print a waybill?" /></div>
         <div className="quick">
-          <button type="button" className="button second" onClick={() => window.print()}>Print delivery note</button>
-          <SendOnWhatsApp share={share} phone={d.phone} message={message} />
+          <button type="button" className="button second" disabled={waiting} onClick={() => window.print()}>{printLabel}</button>
+          {waiting ? <button type="button" className="button" disabled>Send on WhatsApp</button>
+            : <SendOnWhatsApp key={pack} share={share} phone={d.phone} message={message} />}
           {data.can.confirm && !confirming && <button type="button" className="button" onClick={() => setConfirming(true)}>Confirm arrival</button>}
         </div>
       </div>
+      <PrintChoice choice={choice} collected={d.collected} />
       <CustomerLinkLine share={share} />
+      {order.error && pack !== 'WAYBILL' && <p className="alert no-print">We could not open the invoice. <button type="button" className="text-button" onClick={order.reload}>Try again</button></p>}
       {isNew && d.status === 'ON_THE_WAY' && !confirming && (
-        <p className="good no-print" role="status">Loaded. The goods are out of the store count. Print this note for the driver, and press <b>Confirm arrival</b> when it gets there.</p>
+        <p className="good no-print" role="status">Loaded. The goods are out of the store count. Print the waybill for the driver, and press <b>Confirm arrival</b> when it gets there.</p>
       )}
-      {isNew && d.collected && <p className="good no-print" role="status">Handed over. Print the note for the customer to sign.</p>}
+      {isNew && d.collected && <p className="good no-print" role="status">Handed over. Print the waybill for the customer to sign.</p>}
       {d.status === 'CANCELLED' && <p className="alert">Cancelled by {d.cancelledBy} on {longDate(d.cancelledAt!)}. Reason: {d.cancelReason}. Everything went back into the store.</p>}
 
       {confirming && (
@@ -146,7 +157,7 @@ function DeliveryPage() {
         </section>
       )}
 
-      <DeliveryDoc data={data} no={orderNo} />
+      <PrintPack pack={pack} copies={choice.copies} waybill={data} invoice={invoice} no={orderNo} />
 
       {data.can.cancel && (
         <div className="no-print">
